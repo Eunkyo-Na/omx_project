@@ -1,0 +1,3 @@
+OpenVLA-OFT https://github.com/moojink/openvla-oft
+Commit: e4287e94541f459edc4feabc4e181f537cd569a8
+Runtime modules copied under MIT license; imports renamed to isolate TensorFlow-free training. OMX constants supplied separately. Original repository is not modified.

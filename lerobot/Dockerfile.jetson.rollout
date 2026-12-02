@@ -1,0 +1,43 @@
+FROM dustynv/lerobot:r36.4.0-cu128-24.04
+
+ENV PIP_INDEX_URL=https://pypi.org/simple
+ENV PIP_EXTRA_INDEX_URL=https://pypi.jetson-ai-lab.io/jp6/cu128
+ENV HF_HOME=/root/.cache/huggingface
+
+WORKDIR /opt/lerobot
+
+COPY . /opt/lerobot
+
+RUN printf 'torch==2.7.0\ntorchvision==0.22.0\ntransformers==5.5.4\n' \
+        > /tmp/constraints.txt && \
+    python3 -m pip install --no-cache-dir "setuptools<81" wheel && \
+    python3 -m pip uninstall -y lerobot && \
+    python3 -m pip install --no-cache-dir \
+        --no-build-isolation \
+        -c /tmp/constraints.txt \
+        -e ".[smolvla,dynamixel]" && \
+    python3 -m pip install --no-cache-dir \
+        "datasets==4.8.5" \
+        "pandas==2.3.3" \
+        "pyarrow==24.0.0" \
+        "av==15.1.0" \
+        "jsonlines==4.0.0" && \
+    python3 -m pip check
+
+RUN python3 -c "\
+import importlib.metadata as m; \
+import datasets; \
+import shutil; \
+import torch; \
+import transformers; \
+print('LeRobot:', m.version('lerobot')); \
+print('datasets:', datasets.__version__); \
+print('transformers:', transformers.__version__); \
+print('torch:', torch.__version__); \
+print('CUDA build:', torch.version.cuda); \
+assert m.version('lerobot') == '0.5.2'; \
+assert transformers.__version__ == '5.5.4'; \
+assert torch.version.cuda is not None; \
+assert shutil.which('lerobot-rollout') is not None"
+
+CMD ["/bin/bash"]
